@@ -73,6 +73,17 @@
       : `${game.minTime}–${game.maxTime} min`;
   }
 
+  function debounce(fn, delayMs = 120) {
+    let timer = null;
+    return (...args) => {
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(() => {
+        timer = null;
+        fn(...args);
+      }, delayMs);
+    };
+  }
+
   function buildBggSleevesUrl(bggUrl) {
     if (!bggUrl) return '';
     try {
@@ -204,24 +215,49 @@
   // =========================================================================
   // TEMA CLARO / OSCURO
   // =========================================================================
-  function applyTheme(theme) {
-    const cleanTheme = theme === 'light' ? 'light' : 'dark';
-    document.documentElement.setAttribute('data-theme', cleanTheme);
-    const metaTheme = document.querySelector('meta[name="theme-color"]');
-    if (metaTheme) {
-      metaTheme.setAttribute('content', cleanTheme === 'light' ? '#f5f0e8' : '#141210');
+  const colorSchemeMedia = window.matchMedia('(prefers-color-scheme: dark)');
+
+  function getSystemTheme() {
+    return colorSchemeMedia.matches ? 'dark' : 'light';
+  }
+
+  function applyTheme(storedOverride, { persist = false } = {}) {
+    const override =
+      storedOverride === 'light' || storedOverride === 'dark' ? storedOverride : null;
+    const resolved = override || getSystemTheme();
+
+    const metaColorScheme = document.querySelector('meta[name="color-scheme"]');
+    if (metaColorScheme) {
+      metaColorScheme.content = override || 'light dark';
     }
+
+    if (override) {
+      document.documentElement.setAttribute('data-theme', override);
+    } else {
+      document.documentElement.removeAttribute('data-theme');
+    }
+
     const label = document.getElementById('themeBtnLabel');
     const iconDark = document.getElementById('themeIconMoon');
     const iconLight = document.getElementById('themeIconSun');
     if (label) {
-      label.textContent = cleanTheme === 'dark' ? 'Modo claro' : 'Modo oscuro';
+      label.textContent = resolved === 'dark' ? 'Modo claro' : 'Modo oscuro';
     }
     if (iconDark && iconLight) {
-      iconDark.style.display = cleanTheme === 'dark' ? 'none' : 'block';
-      iconLight.style.display = cleanTheme === 'dark' ? 'block' : 'none';
+      iconDark.style.display = resolved === 'dark' ? 'none' : 'block';
+      iconLight.style.display = resolved === 'dark' ? 'block' : 'none';
     }
-    window.LudotecaStorage.saveTheme(cleanTheme);
+    if (persist) {
+      window.LudotecaStorage.saveTheme(override);
+    }
+  }
+
+  function toggleTheme() {
+    const currentStored = window.LudotecaStorage.getSavedTheme();
+    const rendered = currentStored || getSystemTheme();
+    const target = rendered === 'dark' ? 'light' : 'dark';
+    const nextOverride = target === getSystemTheme() ? null : target;
+    applyTheme(nextOverride, { persist: true });
   }
 
   // =========================================================================
@@ -270,6 +306,12 @@
     const isPicker = state.activeTab === 'picker';
     tabPicker.setAttribute('aria-selected', String(isPicker));
     tabCollection.setAttribute('aria-selected', String(!isPicker));
+    tabPicker.toggleAttribute('focusgroupstart', isPicker);
+    tabCollection.toggleAttribute('focusgroupstart', !isPicker);
+    if (!('focusGroup' in HTMLElement.prototype)) {
+      tabPicker.tabIndex = isPicker ? 0 : -1;
+      tabCollection.tabIndex = isPicker ? -1 : 0;
+    }
     viewPicker.hidden = !isPicker;
     viewCollection.hidden = isPicker;
 
@@ -323,7 +365,7 @@
     const emptyDesc = document.getElementById('stageEmptySummary');
 
     if (state.activeSource === 'custom' && state.games.length === 0) {
-      statusText.innerHTML = 'Tu ludoteca personalizada está vacía';
+      statusText.textContent = 'Tu ludoteca personalizada está vacía';
       resetDiscardsBtn.hidden = true;
       rollBtn.disabled = true;
       return;
@@ -333,12 +375,22 @@
     const available = getMatchingPickerGames(true);
     const discardedCount = allCompatible.length - available.length;
 
+    const countEl = document.createElement('strong');
     if (allCompatible.length === 0) {
-      statusText.innerHTML = '<strong>0</strong> juegos coinciden con estos filtros';
+      countEl.textContent = '0';
+      statusText.replaceChildren(countEl, ' juegos coinciden con estos filtros');
     } else if (discardedCount > 0) {
-      statusText.innerHTML = `<strong>${available.length}</strong> disponibles de ${allCompatible.length} (${discardedCount} descartados)`;
+      countEl.textContent = String(available.length);
+      statusText.replaceChildren(
+        countEl,
+        ` disponibles de ${allCompatible.length} (${discardedCount} descartados)`
+      );
     } else {
-      statusText.innerHTML = `<strong>${allCompatible.length}</strong> ${allCompatible.length === 1 ? 'juego compatible' : 'juegos compatibles'}`;
+      countEl.textContent = String(allCompatible.length);
+      statusText.replaceChildren(
+        countEl,
+        ` ${allCompatible.length === 1 ? 'juego compatible' : 'juegos compatibles'}`
+      );
     }
 
     resetDiscardsBtn.hidden = discardedCount === 0;
@@ -429,13 +481,13 @@
       game.description || 'Una gran opción de la ludoteca para llevar hoy a la mesa.';
 
     const tagsContainer = document.getElementById('winnerTags');
-    tagsContainer.innerHTML = '';
-    (game.tags || []).forEach((tag) => {
+    const tagChips = (game.tags || []).map((tag) => {
       const span = document.createElement('span');
       span.className = 'tag-chip';
       span.textContent = tag;
-      tagsContainer.appendChild(span);
+      return span;
     });
+    tagsContainer.replaceChildren(...tagChips);
 
     document.getElementById('winnerLinkBgg').href = links.bgg;
     const sleevesLinkEl = document.getElementById('winnerLinkSleeves');
@@ -497,7 +549,10 @@
 
     const stagePanel = document.querySelector('.stage-panel');
     if (stagePanel && window.innerWidth <= 860) {
-      stagePanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      stagePanel.scrollIntoView({
+        behavior: prefersReducedMotion ? 'auto' : 'smooth',
+        block: 'start'
+      });
     }
 
     if (prefersReducedMotion || pool.length === 1) {
@@ -583,7 +638,7 @@
     document.getElementById('copyOfficialBtn').hidden = !isCustom;
     document.getElementById('clearCustomBtn').hidden = !isCustom || state.customGames.length === 0;
 
-    grid.innerHTML = '';
+    grid.replaceChildren();
 
     if (isCustom && state.games.length === 0) {
       summary.textContent = 'Mi Ludoteca está vacía';
@@ -639,37 +694,71 @@
         game.originalName && game.originalName.toLowerCase() !== game.esName.toLowerCase();
 
       const topDiv = document.createElement('div');
-      topDiv.innerHTML = `
-        <div class="game-card-header">
-          <div class="game-card-brand">
-            ${game.coverUrl ? '<img class="game-card-thumb" alt="" loading="lazy" referrerpolicy="no-referrer">' : ''}
-            <div>
-              <h3 class="game-card-title"></h3>
-              ${showOrig ? '<p class="game-card-orig"></p>' : ''}
-            </div>
-          </div>
-          <span class="complexity-badge complexity-${game.complexity}">${COMPLEXITY_LABELS[game.complexity] || 'Medio'}</span>
-        </div>
-        <div class="game-card-stats">
-          <span title="Jugadores">👥 ${formatPlayers(game)} jug.</span>
-          <span title="Duración estimada">⏱️ ${formatTime(game)}</span>
-          <span title="Modo de juego">🎯 ${MODE_LABELS[game.mode] || 'Competitivo'}</span>
-        </div>
-        <p class="game-card-desc"></p>
-      `;
+
+      const header = document.createElement('div');
+      header.className = 'game-card-header';
+
+      const brand = document.createElement('div');
+      brand.className = 'game-card-brand';
 
       if (game.coverUrl) {
-        const thumb = topDiv.querySelector('.game-card-thumb');
-        thumb.src = game.coverUrl;
+        const thumb = document.createElement('img');
+        thumb.className = 'game-card-thumb';
+        thumb.width = 52;
+        thumb.height = 52;
+        thumb.loading = 'lazy';
+        thumb.decoding = 'async';
+        thumb.fetchPriority = 'low';
+        thumb.referrerPolicy = 'no-referrer';
         thumb.alt = `Portada de ${game.esName}`;
         thumb.onerror = () => thumb.remove();
+        thumb.src = game.coverUrl;
+        brand.appendChild(thumb);
       }
-      topDiv.querySelector('.game-card-title').textContent = game.esName;
+
+      const titleWrap = document.createElement('div');
+      const titleEl = document.createElement('h3');
+      titleEl.className = 'game-card-title';
+      titleEl.textContent = game.esName;
+      titleWrap.appendChild(titleEl);
+
       if (showOrig) {
-        topDiv.querySelector('.game-card-orig').textContent = game.originalName;
+        const origEl = document.createElement('p');
+        origEl.className = 'game-card-orig';
+        origEl.textContent = game.originalName;
+        titleWrap.appendChild(origEl);
       }
-      topDiv.querySelector('.game-card-desc').textContent =
-        game.description || 'Juego de mesa de la colección.';
+      brand.appendChild(titleWrap);
+
+      const badgeEl = document.createElement('span');
+      badgeEl.className = `complexity-badge complexity-${game.complexity}`;
+      badgeEl.textContent = COMPLEXITY_LABELS[game.complexity] || 'Medio';
+
+      header.appendChild(brand);
+      header.appendChild(badgeEl);
+
+      const statsEl = document.createElement('div');
+      statsEl.className = 'game-card-stats';
+
+      const playersStat = document.createElement('span');
+      playersStat.title = 'Jugadores';
+      playersStat.textContent = `👥 ${formatPlayers(game)} jug.`;
+
+      const timeStat = document.createElement('span');
+      timeStat.title = 'Duración estimada';
+      timeStat.textContent = `⏱️ ${formatTime(game)}`;
+
+      const modeStat = document.createElement('span');
+      modeStat.title = 'Modo de juego';
+      modeStat.textContent = `🎯 ${MODE_LABELS[game.mode] || 'Competitivo'}`;
+
+      statsEl.append(playersStat, timeStat, modeStat);
+
+      const descEl = document.createElement('p');
+      descEl.className = 'game-card-desc';
+      descEl.textContent = game.description || 'Juego de mesa de la colección.';
+
+      topDiv.append(header, statsEl, descEl);
 
       const bottomDiv = document.createElement('div');
       bottomDiv.className = 'game-card-footer';
@@ -970,9 +1059,16 @@
     document.getElementById('shareWinnerBtn').addEventListener('click', handleShareWinnerGame);
 
     // Tema
-    document.getElementById('themeToggleBtn').addEventListener('click', () => {
-      const current = document.documentElement.getAttribute('data-theme') || 'dark';
-      applyTheme(current === 'dark' ? 'light' : 'dark');
+    document.getElementById('themeToggleBtn').addEventListener('click', toggleTheme);
+
+    colorSchemeMedia.addEventListener('change', () => {
+      applyTheme(window.LudotecaStorage.getSavedTheme());
+    });
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === window.LudotecaStorage.THEME_KEY) {
+        applyTheme(window.LudotecaStorage.getSavedTheme());
+      }
     });
 
     // Selector de Base de Datos (Oficial vs Mi Ludoteca)
@@ -988,6 +1084,34 @@
     document
       .getElementById('tabBtnCollection')
       .addEventListener('click', () => switchTab('collection'));
+
+    const mainTablist = document.querySelector('[role="tablist"]');
+    if (mainTablist) {
+      mainTablist.addEventListener('focusin', (e) => {
+        const tab = e.target.closest('[role="tab"]');
+        if (!tab) return;
+        const nextTab = tab.id === 'tabBtnCollection' ? 'collection' : 'picker';
+        if (state.activeTab !== nextTab) {
+          switchTab(nextTab);
+        }
+      });
+
+      if (!('focusGroup' in HTMLElement.prototype)) {
+        const tabs = Array.from(mainTablist.querySelectorAll('[role="tab"]'));
+        mainTablist.addEventListener('keydown', (e) => {
+          if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+          const idx = tabs.indexOf(document.activeElement);
+          if (idx === -1) return;
+          e.preventDefault();
+          let nextIdx = idx;
+          if (e.key === 'ArrowRight') nextIdx = (idx + 1) % tabs.length;
+          else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + tabs.length) % tabs.length;
+          else if (e.key === 'Home') nextIdx = 0;
+          else if (e.key === 'End') nextIdx = tabs.length - 1;
+          tabs[nextIdx].focus();
+        });
+      }
+    }
 
     // Botones de alta y onboarding de Mi Ludoteca
     document.getElementById('openAddGameBtn').addEventListener('click', () => openGameDialog(null));
@@ -1025,6 +1149,9 @@
     playerInput.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') {
         e.preventDefault();
+        if (e.isComposing || e.keyCode === 229) {
+          return;
+        }
         runDraw({ discardCurrent: false });
       }
     });
@@ -1085,9 +1212,10 @@
     });
 
     // Filtros del catálogo
+    const debouncedRenderCatalog = debounce(renderCatalog, 120);
     document.getElementById('catalogSearchInput').addEventListener('input', (e) => {
       state.catalog.query = e.target.value;
-      renderCatalog();
+      debouncedRenderCatalog();
     });
 
     document.getElementById('catalogPlayersFilter').addEventListener('input', (e) => {
@@ -1119,13 +1247,23 @@
     document.getElementById('copyOfficialBtn').addEventListener('click', handleCopyOfficialToCustom);
     document.getElementById('clearCustomBtn').addEventListener('click', handleClearCustomList);
 
-    // Diálogo CRUD
+    // Diálogo CRUD (light-dismiss declarativo via closedby="any" + respaldo progresivo para Safari)
     const dialog = document.getElementById('gameFormDialog');
     document.getElementById('closeGameDialogBtn').addEventListener('click', () => dialog.close());
     document.getElementById('cancelGameDialogBtn').addEventListener('click', () => dialog.close());
-    dialog.addEventListener('click', (e) => {
-      if (e.target === dialog) dialog.close();
-    });
+    if (!('closedBy' in HTMLDialogElement.prototype)) {
+      const isOutsideDialog = (e) => {
+        const r = dialog.getBoundingClientRect();
+        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+      };
+      let pressedOutside = false;
+      dialog.addEventListener('pointerdown', (e) => {
+        pressedOutside = isOutsideDialog(e);
+      });
+      dialog.addEventListener('pointerup', (e) => {
+        if (pressedOutside && isOutsideDialog(e)) dialog.close();
+      });
+    }
     document.getElementById('gameForm').addEventListener('submit', handleSaveGameForm);
     document.getElementById('deleteGameBtn').addEventListener('click', handleDeleteCurrentGame);
 

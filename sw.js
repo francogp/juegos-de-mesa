@@ -1,11 +1,11 @@
-const CACHE_NAME = 'ludoteca-cache-v10';
+const CACHE_NAME = 'ludoteca-cache-v12';
 const PRECACHE_URLS = [
   './',
   './index.html',
-  './css/styles.css?v=9',
-  './js/default-games.js?v=9',
-  './js/storage.js?v=9',
-  './js/app.js?v=9',
+  './css/styles.css?v=12',
+  './js/default-games.js?v=12',
+  './js/storage.js?v=12',
+  './js/app.js?v=12',
   './data/games.json',
   './manifest.webmanifest',
   './assets/favicon.svg',
@@ -61,15 +61,30 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Network-first for HTML, JS, CSS, and games.json so updates appear immediately when online,
-  // falling back to cache seamlessly when offline.
-  const isCodeOrData =
-    event.request.mode === 'navigate' ||
-    url.pathname.endsWith('.js') ||
-    url.pathname.endsWith('.css') ||
-    url.pathname.endsWith('.json');
+  // CacheFirst for immutable versioned JS/CSS assets (?v=...)
+  if (url.searchParams.has('v') && (url.pathname.endsWith('.js') || url.pathname.endsWith('.css'))) {
+    event.respondWith(
+      caches.match(event.request).then(
+        (cached) =>
+          cached ||
+          fetch(event.request).then((response) => {
+            if (response && response.ok) {
+              const clone = response.clone();
+              caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+            }
+            return response;
+          })
+      )
+    );
+    return;
+  }
 
-  if (isCodeOrData) {
+  // Network-first for HTML and games.json so updates appear immediately when online,
+  // falling back to cache seamlessly when offline.
+  const isDocumentOrData =
+    event.request.mode === 'navigate' || url.pathname.endsWith('.json');
+
+  if (isDocumentOrData) {
     event.respondWith(
       fetch(event.request)
         .then((response) => {

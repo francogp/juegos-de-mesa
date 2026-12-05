@@ -62,7 +62,7 @@
   }
 
   function sortGames(list) {
-    return [...list].sort((a, b) =>
+    return list.toSorted((a, b) =>
       a.esName.localeCompare(b.esName, 'es', { sensitivity: 'base' })
     );
   }
@@ -242,21 +242,27 @@
 
   function getSavedTheme() {
     try {
-      return localStorage.getItem(THEME_KEY) || 'dark';
+      const saved = localStorage.getItem(THEME_KEY);
+      return saved === 'light' || saved === 'dark' ? saved : null;
     } catch {
-      return 'dark';
+      return null;
     }
   }
 
   function saveTheme(theme) {
     try {
-      localStorage.setItem(THEME_KEY, theme);
+      if (theme === 'light' || theme === 'dark') {
+        localStorage.setItem(THEME_KEY, theme);
+      } else {
+        localStorage.removeItem(THEME_KEY);
+      }
     } catch {
       // ignore
     }
   }
 
   window.LudotecaStorage = {
+    THEME_KEY,
     fetchBaseGames,
     loadCustomGames,
     saveCustomGames,

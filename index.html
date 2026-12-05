@@ -1,13 +1,27 @@
 <!DOCTYPE html>
-<html lang="es" data-theme="dark">
+<html lang="es">
 
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('ludoteca_theme_v1');
+        var scheme = saved === 'light' || saved === 'dark' ? saved : 'light dark';
+        document.querySelector('meta[name="color-scheme"]').content = scheme;
+        if (saved === 'light' || saved === 'dark') {
+          document.documentElement.setAttribute('data-theme', saved);
+        }
+      } catch (e) {}
+    })();
+  </script>
   <title>Ludoteca · Selector y Colección de Juegos de Mesa</title>
   <meta name="description"
     content="Elige qué juego de mesa llevar hoy a la mesa según cantidad de jugadores, duración y complejidad, o explora la colección completa.">
-  <meta name="theme-color" content="#141210">
+  <meta name="theme-color" content="#141210" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f5f0e8" media="(prefers-color-scheme: light)">
 
   <!-- Open Graph / Compartir en WhatsApp, Telegram y redes -->
   <meta property="og:type" content="website">
@@ -30,19 +44,10 @@
     href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
     rel="stylesheet">
 
-  <!-- Evitar parpadeo de tema antes del renderizado -->
-  <script>
-    (function () {
-      try {
-        var saved = localStorage.getItem('ludoteca_theme_v1');
-        if (saved === 'light' || saved === 'dark') {
-          document.documentElement.setAttribute('data-theme', saved);
-        }
-      } catch (e) {}
-    })();
-  </script>
+  <!-- Precarga paralela de la base de datos oficial -->
+  <link rel="preload" href="./data/games.json" as="fetch" crossorigin>
 
-  <link rel="stylesheet" href="./css/styles.css?v=9">
+  <link rel="stylesheet" href="./css/styles.css?v=12">
 </head>
 
 <body>
@@ -124,13 +129,11 @@
 
     <!-- Barra de navegación principal -->
     <nav class="nav-bar" aria-label="Vistas de la aplicación">
-      <div class="segmented-tabs" role="tablist">
-        <button type="button" id="tabBtnPicker" class="tab-btn" role="tab" aria-selected="true"
-          aria-controls="viewPicker">
+      <div class="segmented-tabs" role="tablist" focusgroup="tablist nomemory" aria-label="Vistas de la aplicación">
+        <button type="button" id="tabBtnPicker" class="tab-btn" role="tab" aria-selected="true" focusgroupstart>
           <span>🎲 Elegir qué jugar</span>
         </button>
-        <button type="button" id="tabBtnCollection" class="tab-btn" role="tab" aria-selected="false"
-          aria-controls="viewCollection">
+        <button type="button" id="tabBtnCollection" class="tab-btn" role="tab" aria-selected="false">
           <span>📚 Colección</span>
           <span id="collectionTabCount" class="count-pill">0</span>
         </button>
@@ -305,7 +308,7 @@
               <div id="winnerCoverFrame" class="winner-cover-frame" hidden>
                 <a id="winnerCoverLink" href="#" target="_blank" rel="noopener noreferrer" class="winner-cover-link"
                   title="Ver ficha oficial en BoardGameGeek">
-                  <img id="winnerCoverImg" class="winner-cover-img" src="" alt="" referrerpolicy="no-referrer">
+                  <img id="winnerCoverImg" class="winner-cover-img" src="" alt="" decoding="async" fetchpriority="high" referrerpolicy="no-referrer">
                 </a>
               </div>
 
@@ -473,7 +476,7 @@
   </footer>
 
   <!-- MODAL (<dialog>) PARA AGREGAR O EDITAR JUEGO -->
-  <dialog id="gameFormDialog" class="app-dialog" aria-labelledby="gameDialogTitle">
+  <dialog id="gameFormDialog" class="app-dialog" closedby="any" aria-labelledby="gameDialogTitle">
     <form id="gameForm" class="dialog-inner">
       <div class="dialog-header">
         <h2 id="gameDialogTitle">Agregar nuevo juego</h2>
@@ -565,9 +568,9 @@
   <!-- Región de notificaciones breves -->
   <div id="toastRegion" class="toast-region" aria-live="polite"></div>
 
-  <script src="./js/default-games.js?v=9"></script>
-  <script src="./js/storage.js?v=9"></script>
-  <script src="./js/app.js?v=9"></script>
+  <script defer src="./js/default-games.js?v=12"></script>
+  <script defer src="./js/storage.js?v=12"></script>
+  <script defer src="./js/app.js?v=12"></script>
 </body>
 
 </html>

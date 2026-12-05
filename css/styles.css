@@ -1505,6 +1505,12 @@ dialog.app-dialog::backdrop {
   color: var(--text-muted);
 }
 
+.app-version {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+
 .toast-region {
   position: fixed;
   bottom: 26px;

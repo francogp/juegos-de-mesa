@@ -1,11 +1,11 @@
-const CACHE_NAME = 'ludoteca-cache-v14';
+const CACHE_NAME = 'ludoteca-cache-v15';
 const PRECACHE_URLS = [
   './',
   './index.html',
-  './css/styles.css?v=14',
-  './js/default-games.js?v=14',
-  './js/storage.js?v=14',
-  './js/app.js?v=14',
+  './css/styles.css?v=15',
+  './js/default-games.js?v=15',
+  './js/storage.js?v=15',
+  './js/app.js?v=15',
   './data/games.json',
   './manifest.webmanifest',
   './assets/favicon.svg',

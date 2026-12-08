@@ -852,7 +852,7 @@
 
       if (links.notebook) {
         const notebookLink = document.createElement('a');
-        notebookLink.className = 'mini-btn mini-btn-notebook';
+        notebookLink.className = 'mini-btn';
         notebookLink.href = links.notebook;
         notebookLink.target = '_blank';
         notebookLink.rel = 'noopener noreferrer';

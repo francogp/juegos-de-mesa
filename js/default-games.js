@@ -644,7 +644,7 @@ window.DEFAULT_GAMES = [
   },
   {
     "id": "zombicide",
-    "originalName": "Zombicide",
+    "originalName": "Zombicide (2nd Edition)",
     "esName": "Zombicide",
     "min": 1,
     "max": 6,
@@ -658,7 +658,7 @@ window.DEFAULT_GAMES = [
       "Acción"
     ],
     "description": "Forma escuadrón con otros supervivientes, mejora tu arsenal y abre paso entre hordas crecientes de no muertos.",
-    "bggUrl": "https://boardgamegeek.com/boardgame/113924/zombicide",
+    "bggUrl": "https://boardgamegeek.com/boardgame/286751/zombicide-2nd-edition",
     "coverUrl": "./assets/covers/zombicide.webp",
     "notebookUrl": "https://notebooklm.google.com/notebook/117489c0-e097-4292-a347-b8052c0d77ca?utm_source=nlmm_share"
   }

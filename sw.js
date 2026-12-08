@@ -1,17 +1,22 @@
-const CACHE_NAME = 'ludoteca-cache-v13';
+const CACHE_NAME = 'ludoteca-cache-v14';
 const PRECACHE_URLS = [
   './',
   './index.html',
-  './css/styles.css?v=13',
-  './js/default-games.js?v=13',
-  './js/storage.js?v=13',
-  './js/app.js?v=13',
+  './css/styles.css?v=14',
+  './js/default-games.js?v=14',
+  './js/storage.js?v=14',
+  './js/app.js?v=14',
   './data/games.json',
   './manifest.webmanifest',
   './assets/favicon.svg',
   './assets/icon-192.png',
   './assets/icon-512.png',
-  './assets/apple-touch-icon.png'
+  './assets/apple-touch-icon.png',
+  './assets/icons/bgg.png',
+  './assets/icons/notebooklm.png',
+  './assets/icons/sleeves.png',
+  './assets/icons/google-images.png',
+  './assets/icons/youtube.png'
 ];
 
 self.addEventListener('install', (event) => {

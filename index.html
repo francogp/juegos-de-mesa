@@ -47,7 +47,7 @@
   <!-- Precarga paralela de la base de datos oficial -->
   <link rel="preload" href="./data/games.json" as="fetch" crossorigin>
 
-  <link rel="stylesheet" href="./css/styles.css?v=13">
+  <link rel="stylesheet" href="./css/styles.css?v=14">
 </head>
 
 <body>
@@ -357,20 +357,34 @@
 
               <div class="external-links-grid">
                 <a id="winnerLinkBgg" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">
+                  <img src="./assets/icons/bgg.png" alt="" width="17" height="17" class="btn-logo" aria-hidden="true">
                   <span>Ficha en BGG ↗</span>
                 </a>
                 <a id="winnerLinkSleeves" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm"
                   title="Ver tamaño y cantidad de fundas (sleeves) en BoardGameGeek">
+                  <img src="./assets/icons/sleeves.png" alt="" width="17" height="17" class="btn-logo" aria-hidden="true">
                   <span>Sleeves ↗</span>
                 </a>
+                <a id="winnerLinkNotebook" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm btn-notebook"
+                  title="Abrir cuaderno de reglas en NotebookLM" hidden>
+                  <img src="./assets/icons/notebooklm.png" alt="" width="17" height="17" class="btn-logo" aria-hidden="true">
+                  <span>NotebookLM ↗</span>
+                </a>
                 <a id="winnerLinkImages" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm">
+                  <img src="./assets/icons/google-images.png" alt="" width="17" height="17" class="btn-logo" aria-hidden="true">
                   <span>Ver fotos ↗</span>
                 </a>
                 <a id="winnerLinkYoutube" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm">
+                  <img src="./assets/icons/youtube.png" alt="" width="17" height="17" class="btn-logo" aria-hidden="true">
                   <span>Cómo jugar ↗</span>
                 </a>
-                <button type="button" id="shareWinnerBtn" class="btn btn-secondary btn-sm external-link-full"
+                <button type="button" id="shareWinnerBtn" class="btn btn-secondary btn-sm"
                   title="Copiar enlace directo a este juego">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round" aria-hidden="true">
+                    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+                  </svg>
                   <span id="shareWinnerLabel">Copiar link del juego</span>
                 </button>
               </div>
@@ -378,7 +392,14 @@
               <div class="winner-reroll-bar">
                 <span id="rerollRemainingInfo" class="control-hint"></span>
                 <button type="button" id="rerollSkipBtn" class="btn btn-secondary btn-sm">
-                  Probar otro (descartar este)
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                    <path d="M3 3v5h5" />
+                    <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+                    <path d="M16 16h5v5" />
+                  </svg>
+                  <span id="rerollSkipLabel">Probar otro (descartar este)</span>
                 </button>
               </div>
             </div>
@@ -472,7 +493,7 @@
   <!-- Pie de página -->
   <footer class="site-footer">
     <span><span id="footerSourceLabel">Base Oficial</span> · <strong id="footerTotalCount">0</strong> juegos</span>
-    <span>Funciona sin conexión · Listo para GitHub Pages · <strong id="appVersionBadge" class="app-version">v13</strong></span>
+    <span>Funciona sin conexión · Listo para GitHub Pages · <strong id="appVersionBadge" class="app-version">v14</strong></span>
   </footer>
 
   <!-- MODAL (<dialog>) PARA AGREGAR O EDITAR JUEGO -->
@@ -544,6 +565,11 @@
         </div>
 
         <div class="field-group">
+          <label for="formNotebookUrl">Enlace a NotebookLM (opcional)</label>
+          <input type="url" id="formNotebookUrl" class="text-input" placeholder="https://notebooklm.google.com/notebook/...">
+        </div>
+
+        <div class="field-group">
           <label for="formTags">Etiquetas (separadas por coma)</label>
           <input type="text" id="formTags" class="text-input" placeholder="Ej. Eurogame, Dados, Recursos">
         </div>
@@ -568,9 +594,9 @@
   <!-- Región de notificaciones breves -->
   <div id="toastRegion" class="toast-region" aria-live="polite"></div>
 
-  <script defer src="./js/default-games.js?v=13"></script>
-  <script defer src="./js/storage.js?v=13"></script>
-  <script defer src="./js/app.js?v=13"></script>
+  <script defer src="./js/default-games.js?v=14"></script>
+  <script defer src="./js/storage.js?v=14"></script>
+  <script defer src="./js/app.js?v=14"></script>
 </body>
 
 </html>

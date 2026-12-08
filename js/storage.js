@@ -42,6 +42,7 @@
 
     const bggUrl = raw.bggUrl ? String(raw.bggUrl).trim() : '';
     const coverUrl = raw.coverUrl ? String(raw.coverUrl).trim() : '';
+    const notebookUrl = raw.notebookUrl ? String(raw.notebookUrl).trim() : '';
 
     return {
       id: String(raw.id || slugify(esName)),
@@ -49,6 +50,7 @@
       originalName,
       ...(bggUrl ? { bggUrl } : {}),
       ...(coverUrl ? { coverUrl } : {}),
+      ...(notebookUrl ? { notebookUrl } : {}),
       min,
       max,
       minTime,

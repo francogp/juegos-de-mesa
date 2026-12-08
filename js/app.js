@@ -108,6 +108,7 @@
         game.bggUrl ||
         `https://boardgamegeek.com/geeksearch.php?action=search&objecttype=boardgame&q=${safeOrig}`,
       sleeves: buildBggSleevesUrl(game.bggUrl),
+      notebook: game.notebookUrl || '',
       images: `https://www.google.com/search?tbm=isch&q=${safeOrig}%20board%20game`,
       youtube: `https://www.youtube.com/results?search_query=como+jugar+${safeEs}+juego+de+mesa`
     };
@@ -495,6 +496,11 @@
       sleevesLinkEl.href = links.sleeves || '#';
       sleevesLinkEl.hidden = !links.sleeves;
     }
+    const notebookLinkEl = document.getElementById('winnerLinkNotebook');
+    if (notebookLinkEl) {
+      notebookLinkEl.href = links.notebook || '#';
+      notebookLinkEl.hidden = !links.notebook;
+    }
     document.getElementById('winnerLinkImages').href = links.images;
     document.getElementById('winnerLinkYoutube').href = links.youtube;
 
@@ -505,10 +511,11 @@
     const remainingOthers = getMatchingPickerGames(true).filter((g) => g.id !== game.id);
     const rerollInfo = document.getElementById('rerollRemainingInfo');
     const rerollBtn = document.getElementById('rerollSkipBtn');
+    const rerollLabel = document.getElementById('rerollSkipLabel') || rerollBtn;
 
     if (remainingOthers.length > 0) {
       rerollInfo.textContent = `Quedan ${remainingOthers.length} ${remainingOthers.length === 1 ? 'alternativa' : 'alternativas'} sin repetir.`;
-      rerollBtn.textContent = 'Probar otro (descartar este)';
+      rerollLabel.textContent = 'Probar otro (descartar este)';
       rerollBtn.disabled = false;
     } else {
       const totalCompatible = getMatchingPickerGames(false).length;
@@ -517,7 +524,7 @@
         rerollBtn.disabled = true;
       } else {
         rerollInfo.textContent = 'Ya viste todas las opciones compatibles de esta ronda.';
-        rerollBtn.textContent = 'Reiniciar ronda y volver a sortear';
+        rerollLabel.textContent = 'Reiniciar ronda y volver a sortear';
         rerollBtn.disabled = false;
       }
     }
@@ -778,10 +785,39 @@
       const actionsRow = document.createElement('div');
       actionsRow.className = 'card-actions-row';
 
+      const makeMiniIcon = (src) => {
+        const img = document.createElement('img');
+        img.src = src;
+        img.alt = '';
+        img.width = 13;
+        img.height = 13;
+        img.className = 'mini-logo';
+        img.setAttribute('aria-hidden', 'true');
+        return img;
+      };
+
+      const makeMiniSvg = (paths) => {
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('viewBox', '0 0 24 24');
+        svg.setAttribute('fill', 'none');
+        svg.setAttribute('stroke', 'currentColor');
+        svg.setAttribute('stroke-width', '2');
+        svg.setAttribute('stroke-linecap', 'round');
+        svg.setAttribute('stroke-linejoin', 'round');
+        svg.setAttribute('aria-hidden', 'true');
+        svg.innerHTML = paths;
+        return svg;
+      };
+
       const selectBtn = document.createElement('button');
       selectBtn.type = 'button';
       selectBtn.className = 'mini-btn';
-      selectBtn.textContent = 'Llevar a mesa';
+      selectBtn.append(
+        makeMiniSvg(
+          '<rect width="18" height="18" x="3" y="3" rx="3"/><circle cx="9" cy="9" r="1" fill="currentColor"/><circle cx="15" cy="15" r="1" fill="currentColor"/>'
+        ),
+        document.createTextNode('Llevar a mesa')
+      );
       selectBtn.addEventListener('click', () => {
         state.picker.selectedGame = game;
         switchTab('picker');
@@ -797,7 +833,7 @@
       bggLink.href = links.bgg;
       bggLink.target = '_blank';
       bggLink.rel = 'noopener noreferrer';
-      bggLink.textContent = 'BGG ↗';
+      bggLink.append(makeMiniIcon('./assets/icons/bgg.png'), document.createTextNode('BGG ↗'));
       miniLinks.appendChild(bggLink);
 
       if (links.sleeves) {
@@ -807,8 +843,25 @@
         sleevesLink.target = '_blank';
         sleevesLink.rel = 'noopener noreferrer';
         sleevesLink.title = 'Ver tamaño y cantidad de fundas (sleeves) en BGG';
-        sleevesLink.textContent = 'Sleeves ↗';
+        sleevesLink.append(
+          makeMiniIcon('./assets/icons/sleeves.png'),
+          document.createTextNode('Sleeves ↗')
+        );
         miniLinks.appendChild(sleevesLink);
+      }
+
+      if (links.notebook) {
+        const notebookLink = document.createElement('a');
+        notebookLink.className = 'mini-btn mini-btn-notebook';
+        notebookLink.href = links.notebook;
+        notebookLink.target = '_blank';
+        notebookLink.rel = 'noopener noreferrer';
+        notebookLink.title = 'Abrir cuaderno de reglas en NotebookLM';
+        notebookLink.append(
+          makeMiniIcon('./assets/icons/notebooklm.png'),
+          document.createTextNode('NotebookLM ↗')
+        );
+        miniLinks.appendChild(notebookLink);
       }
 
       // Solo permitir Editar y Quitar dentro de Mi Ludoteca personalizada
@@ -816,13 +869,19 @@
         const editBtn = document.createElement('button');
         editBtn.type = 'button';
         editBtn.className = 'mini-btn';
-        editBtn.textContent = 'Editar';
+        editBtn.append(
+          makeMiniSvg('<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>'),
+          document.createTextNode('Editar')
+        );
         editBtn.addEventListener('click', () => openGameDialog(game));
 
         const removeBtn = document.createElement('button');
         removeBtn.type = 'button';
         removeBtn.className = 'mini-btn mini-btn-danger';
-        removeBtn.textContent = 'Quitar';
+        removeBtn.append(
+          makeMiniSvg('<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>'),
+          document.createTextNode('Quitar')
+        );
         removeBtn.addEventListener('click', () => handleQuickRemoveCustomGame(game));
 
         miniLinks.appendChild(editBtn);
@@ -874,6 +933,7 @@
       document.getElementById('formComplexity').value = gameToEdit.complexity;
       document.getElementById('formMode').value = gameToEdit.mode;
       document.getElementById('formCoverUrl').value = gameToEdit.coverUrl || '';
+      document.getElementById('formNotebookUrl').value = gameToEdit.notebookUrl || '';
       document.getElementById('formTags').value = (gameToEdit.tags || []).join(', ');
       document.getElementById('formDescription').value = gameToEdit.description || '';
       deleteBtn.hidden = false;
@@ -886,6 +946,7 @@
       document.getElementById('formComplexity').value = 'medio';
       document.getElementById('formMode').value = 'competitivo';
       document.getElementById('formCoverUrl').value = '';
+      document.getElementById('formNotebookUrl').value = '';
       deleteBtn.hidden = true;
     }
 
@@ -907,6 +968,7 @@
     const complexity = document.getElementById('formComplexity').value;
     const mode = document.getElementById('formMode').value;
     const coverUrl = document.getElementById('formCoverUrl').value.trim();
+    const notebookUrl = document.getElementById('formNotebookUrl').value.trim();
     const tags = document.getElementById('formTags').value;
     const description = document.getElementById('formDescription').value.trim();
 
@@ -919,6 +981,7 @@
         originalName,
         bggUrl: existing && existing.bggUrl ? existing.bggUrl : undefined,
         coverUrl: coverUrl || undefined,
+        notebookUrl: notebookUrl || undefined,
         min: Math.min(min, max),
         max: Math.max(min, max),
         minTime: Math.min(minTime, maxTime),

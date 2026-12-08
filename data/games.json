@@ -182,7 +182,7 @@
   },
   {
     "id": "galaxy-trucker",
-    "originalName": "Galaxy Trucker",
+    "originalName": "Galaxy Trucker: Second Edition",
     "esName": "Galaxy Trucker",
     "min": 2,
     "max": 4,
@@ -196,7 +196,7 @@
       "Espacio"
     ],
     "description": "Ensambla una nave espacial a contrarreloj con piezas de chatarra y reza para que resista meteoritos y contrabandistas.",
-    "bggUrl": "https://boardgamegeek.com/boardgame/31481/galaxy-trucker",
+    "bggUrl": "https://boardgamegeek.com/boardgame/336794/galaxy-trucker-second-edition",
     "coverUrl": "./assets/covers/galaxy-trucker.webp",
     "notebookUrl": "https://notebook.google.com/notebook/9913fc54-299a-400f-b3c7-e153e6082626"
   },
